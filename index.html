@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدیریت کابینت</title>
+<style>
+body{font-family:tahoma;background:#eee;padding:20px}
+header{background:#263746;color:white;padding:20px;text-align:center;border-radius:12px}
+.card{background:white;padding:20px;margin-top:20px;border-radius:12px}
+input,select,button{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border-radius:8px}
+button{background:#263746;color:white;border:0}
+.order{background:#f5f5f5;padding:12px;margin:10px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h2>مدیریت کابینت MDF</h2>
+<p>ثبت و مدیریت سفارش مشتریان</p>
+</header>
+
+<div class="card">
+<h3>ثبت سفارش جدید</h3>
+
+<input id="name" placeholder="نام مشتری">
+<input id="phone" placeholder="شماره تماس">
+<select id="type">
+<option>کابینت آشپزخانه</option>
+<option>کمد دیواری</option>
+<option>میز تحریر</option>
+</select>
+
+<input id="meter" type="number" placeholder="متراژ">
+<input id="price" type="number" placeholder="قیمت هر متر">
+
+<h3 id="total">مبلغ کل: ۰ تومان</h3>
+
+<button onclick="addOrder()">ثبت سفارش</button>
+</div>
+
+<div class="card">
+<h3>سفارش‌های ثبت شده</h3>
+<div id="orders"></div>
+</div>
+
+<script>
+let orders=JSON.parse(localStorage.getItem("orders")||"[]");
+
+function calculate(){
+let m=Number(document.getElementById("meter").value);
+let p=Number(document.getElementById("price").value);
+let t=m*p;
+document.getElementById("total").innerText=
+"مبلغ کل: "+t.toLocaleString("fa-IR")+" تومان";
+return t;
+}
+
+meter.oninput=calculate;
+price.oninput=calculate;
+
+function addOrder(){
+let n=name.value.trim();
+let ph=phone.value;
+let ty=type.value;
+let m=Number(meter.value);
+let p=Number(price.value);
+
+if(!n||m<=0||p<=0){
+alert("اطلاعات را کامل وارد کنید");
+return;
+}
+
+orders.push({n,ph,ty,m,p,total:m*p});
+localStorage.setItem("orders",JSON.stringify(orders));
+
+name.value="";
+phone.value="";
+meter.value="";
+price.value="";
+calculate();
+showOrders();
+}
+
+function showOrders(){
+ordersDiv=document.getElementById("orders");
+ordersDiv.innerHTML="";
+
+orders.forEach((o,i)=>{
+let d=document.createElement("div");
+d.className="order";
+let t=document.createElement("p");
+t.textContent=o.n+" | "+o.ty;
+let p=document.createElement("p");
+p.textContent="تلفن: "+o.ph+" | متراژ: "+o.m;
+let a=document.createElement("p");
+a.textContent="مبلغ: "+o.total.toLocaleString("fa-IR")+" تومان";
+let b=document.createElement("button");
+b.textContent="حذف";
+b.onclick=()=>{
+orders.splice(i,1);
+localStorage.setItem("orders",JSON.stringify(orders));
+showOrders();
+};
+d.append(t,p,a,b);
+ordersDiv.appendChild(d);
+});
+}
+showOrders();
+</script>
+
+</body>
+</html>
